@@ -6,7 +6,7 @@ description: >-
   mops.toml, mops.lock, running mops commands, adding/removing packages,
   pinning moc or lintoko versions, checking or building canisters,
   configuring moc flags, or setting up a new Motoko project.
-version: 0.1.13
+version: 0.1.14
 compatibility:
   toolchain:
     mops: "3.x"
@@ -150,6 +150,8 @@ Adding a package that is already declared in the other section **moves** it rath
 ### `mops check`
 
 Primary correctness command — runs moc check, then check-stable (if configured), then lint (if lintoko is in toolchain).
+
+On moc 1.3.0+, `mops check` passes `--all-libs`, so moc type-checks every library file of every dependency, not only the imported ones. A dependency file the pinned moc can't compile therefore fails `mops check` while `mops build` and `mops test` pass — update or replace that dependency, or move the `moc` pin to a version it supports.
 
 On moc 1.15.0+, canisters with `[migrations]` get stricter upgrade diagnostics: a field the initial actor requires that no migration produces fails as an `M0267` error instead of only warning (`M0254`), and compat errors carry a source location. Older moc pins and canisters without `[migrations]` are unaffected either way.
 
