@@ -6,7 +6,7 @@ description: >-
   mops.toml, mops.lock, running mops commands, adding/removing packages,
   pinning moc or lintoko versions, checking or building canisters,
   configuring moc flags, or setting up a new Motoko project.
-version: 0.1.14
+version: 0.1.15
 compatibility:
   toolchain:
     mops: "3.x"
@@ -340,10 +340,11 @@ Benchmarks live in `bench/*.bench.mo`:
 
 ```bash
 mops bench                        # run all benchmarks
-mops bench my-bench               # filter by name
+mops bench my-bench               # that file if one is named my-bench(.bench.mo), else every file whose name contains it
 mops bench --gc copying           # moc 1.x only: legacy GC (moc 2 has only incremental)
 mops bench --save                 # save results to .bench/<name>.json
-mops bench --compare              # compare with saved results
+mops bench --compare              # compare with saved results, then list every changed cell
+mops bench --save-dir ../base     # save to another directory (--compare-dir to compare)
 mops bench -- -Werror             # pass extra moc flags
 ```
 
