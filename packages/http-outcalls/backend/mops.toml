@@ -1,6 +1,6 @@
 [package]
 name = "caffeineai-http-outcalls"
-version = "0.1.5"
+version = "0.1.6"
 description = "HTTP outcalls performed by the backend canister (not in the frontend)."
 license = "Apache-2.0"
 repository = "https://github.com/caffeinelabs/skills"
