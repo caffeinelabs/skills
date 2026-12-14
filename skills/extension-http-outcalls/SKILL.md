@@ -5,10 +5,10 @@ description: >-
   including mandatory local verification of external REST API requests.
   Canister → internet only. For inbound webhooks / curl endpoints served by
   the canister, use extension-http-endpoints instead.
-version: 0.1.13
+version: 0.1.14
 compatibility:
   mops:
-    caffeineai-http-outcalls: "~0.1.5"
+    caffeineai-http-outcalls: "~0.1.6"
 caffeineai-subscription: [none]
 ---
 
@@ -136,9 +136,10 @@ Use `httpRequest` when the status, headers, a custom response limit, or a method
 other than GET or POST is needed. `maxResponseBytes` may set a lower limit; the
 module caps every request at `defaultMaxResponseBytes` (1 MB). The module
 executes every HTTP outcall with `is_replicated = ?false`; callers cannot enable
-replicated execution. It uses pricing version 1 (`pricing_version = null`) and
-attaches the exact cycles that pricing charges. The backward-compatible helper
-stays the shortest path for a simple GET:
+replicated execution. It uses pricing version 2 (`pricing_version = ?2`,
+pay-as-you-go) and reserves a cycles budget covering the request and transform
+(zero where outcalls are free; unused cycles are refunded). The
+backward-compatible helper stays the shortest path for a simple GET:
 
 ```motoko filepath=src/backend/main.mo
 import Text "mo:core/Text";
@@ -170,7 +171,7 @@ POST usage through `httpPostRequest` is analogous.
 
 ## Upgrading from the previous version
 
-An app built with `caffeineai-http-outcalls` 0.1.4 or earlier re-pins with `mops add caffeineai-http-outcalls@0.1.5` before it moves to `ic` 5.0.0, where 0.1.4 fails to compile. Nothing in the app code changes.
+An app built with `caffeineai-http-outcalls` 0.1.5 or earlier re-pins with `mops add caffeineai-http-outcalls@0.1.6` (required before moving to `ic` 5.0.0 from 0.1.4 or earlier, and switches outcalls to pricing version 2 on `ic` 5.0.0). Nothing in the app code changes.
 
 ## Verify every external API request
 
