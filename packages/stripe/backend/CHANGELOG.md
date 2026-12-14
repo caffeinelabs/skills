@@ -2,6 +2,10 @@
 
 ### Features
 
+- **http-outcalls**: switch http-outcalls, stripe, and google-oauth to pricing version 2 (#412)
+
+### Features
+
 - move the build template and `caffeineai-http-outcalls` to `ic` 5.0.0 (#358)
 
 ### Features
