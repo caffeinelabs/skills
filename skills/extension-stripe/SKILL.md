@@ -4,11 +4,11 @@ description: >-
   Payment support based on Stripe, supporting credit cards and debit cards.
   Checkout and session status use HTTP outcalls. For inbound Stripe webhooks
   (POST to the canister), also load extension-http-endpoints.
-version: 1.0.5
+version: 1.0.6
 compatibility:
   mops:
-    caffeineai-stripe: "~1.0.1"
-    caffeineai-http-outcalls: "~0.1.5"
+    caffeineai-stripe: "~1.0.2"
+    caffeineai-http-outcalls: "~0.1.6"
     caffeineai-authorization: "~1.0.1"
 caffeineai-subscription: [none]
 ---
@@ -167,7 +167,7 @@ module {
 
 ## Upgrading from the previous version
 
-An app built with `caffeineai-stripe` 1.0.0 re-pins with `mops add caffeineai-stripe@1.0.1` and `mops add caffeineai-http-outcalls@0.1.5` before it moves to `ic` 5.0.0, where 1.0.0 fails to compile. Nothing in the app code changes.
+An app built with `caffeineai-stripe` 1.0.1 or earlier re-pins with `mops add caffeineai-stripe@1.0.2` and `mops add caffeineai-http-outcalls@0.1.6` (required before moving to `ic` 5.0.0 from 1.0.0, and switches outcalls to pricing version 2 on `ic` 5.0.0). Nothing in the app code changes.
 
 # Frontend
 
