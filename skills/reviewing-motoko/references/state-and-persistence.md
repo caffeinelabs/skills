@@ -51,8 +51,8 @@ A bare `let`/`var` at the top of a `mixin` is a stable field of the actor. Decla
 | -------------------------------------------------------------- | ------- | ----------------------------------------------------------------------- |
 | An import other than `mo:core/...`                             | Blocker | The chain replays forever; a project type that later changes breaks it. Caught by `caffeineai-lints`. |
 | More than one pending migration in a build                     | Blocker | `check-limit = 1`. Fold all of them into the latest pending file and delete the others. |
-| An edit to a migration that was already applied                | Blocker | Applied migrations are tracked by module name; the edit never runs.      |
+| An edit to an applied migration on its own                     | Blocker | Applied migrations are tracked by module name; the edit never runs. A squash of the whole applied history into the last applied migration is the one valid rewrite (`shortening-motoko-migration-chains`). |
 | A stable field in `main.mo` or a mixin no migration supplies   | Blocker | Surfaces as M0254 / M0267 and breaks later upgrades.                     |
 | A feature-shaped filename (`AddPriority.mo`)                   | Warning | Invites a second file per change instead of editing the pending one. Use `YYYYMMDD_HHMMSS.mo`. |
 | An identity migration body                                     | Warning | The change was stable-compatible; delete the file.                      |
-| A magic constant in the body                                   | Warning | Derive defaults from the migration input or a domain default.            |
+| A magic constant in the body                                   | Warning | Derive defaults from the migration input or a domain default. A squashed migration from `{}` legitimately holds fresh-install constants. |

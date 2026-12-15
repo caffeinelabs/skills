@@ -4,7 +4,7 @@ description: >-
   Design review for Motoko backends — invariants encoded in types, enhanced
   migration state discipline, and multi-file structure. Load when reviewing,
   auditing, or refactoring existing .mo files rather than writing new ones.
-version: 0.1.7
+version: 0.1.8
 compatibility:
   toolchain:
     moc: ">=1.11.2"
@@ -147,7 +147,7 @@ A bare `let`/`var` at the top of a `mixin` is a stable field of the actor. It is
 ### S5. Migration hygiene — **Blocker**
 
 - A migration file importing anything other than `mo:core/...` — the chain replays forever, so a project import makes it wrong the moment that type changes. (`caffeineai-lints` catches this.)
-- More than one pending migration in a build (merge them into the newest and delete the others), or an edit to a migration that was already applied.
+- More than one pending migration in a build (merge them into the newest and delete the others), or an edit to an applied migration on its own, outside a squash of the whole applied history.
 - A stable field in `main.mo` that no migration in the chain supplies (M0254 / M0267).
 
 An identity migration body is a **Warning** — the change was stable-compatible, so delete the file. [Full table](references/state-and-persistence.md#migration-hygiene).
