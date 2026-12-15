@@ -3,7 +3,7 @@ name: writing-motoko
 description: >-
   Motoko language reference, architecture patterns, and dependency tooling
   (mops). Load when writing or modifying backend .mo files.
-version: 0.2.20
+version: 0.2.21
 compatibility:
   toolchain:
     moc: ">=1.11.2"
@@ -1061,6 +1061,6 @@ Attaching cycles to an inter-canister call (`await (with cycles = ...) <call>`) 
 - **Project setup**: [references/project-setup.md](references/project-setup.md) — one-time `[moc] args` flags. Skip this if your platform manages `mops.toml`
 - **Design review**: Load `reviewing-motoko` when reviewing, auditing, or refactoring existing `.mo` files — type-encoded invariants, state/persistence discipline, and file structure
 - **Actor migrations**: Load `migrating-motoko-actors` when upgrading canisters or changing actor state shape
-- **Migration failures**: Load `troubleshooting-motoko-migrations` for unexplained compatibility diagnostics, frozen migration files, or converted legacy projects
+- **Migration failures**: Load `troubleshooting-motoko-migrations` for unexplained compatibility diagnostics, frozen migration files, or converted legacy projects, and `shortening-motoko-migration-chains` for a chain that has grown too long
 - **API signatures**: [api-reference.md](api-reference.md) — complete function signatures
 - **Complete examples**: [examples.md](examples.md) — full working code samples
