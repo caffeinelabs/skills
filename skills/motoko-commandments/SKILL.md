@@ -4,7 +4,7 @@ description: >-
   The commandments for writing Motoko on the Internet Computer: thirteen rules,
   each pointing to the skill with the details. Load before writing, changing,
   migrating or reviewing Motoko code.
-version: 0.1.3
+version: 0.1.4
 compatibility:
   toolchain:
     mops: "3.x"
@@ -42,7 +42,7 @@ Every agent writing Motoko follows these rules. Each one names the skill with th
 
 6. **State starts in a migration.** A stable field, in the actor or in a mixin, gets its first value from the migration chain, never from an initializer. Only a `transient` field keeps its initializer. No `preupgrade` or `postupgrade`: enhanced orthogonal persistence keeps the heap across upgrades. → `migrating-motoko-actors`
 
-7. **Always the migration chain, never a one-off migration.** A change to state that needs a migration goes through the mops-managed chain in `migrations/`: timestamped files, at most one pending. A compatible change, such as adding a variant case or widening `Nat` to `Int`, gets no migration file: the runtime accepts it as is, and every file in the chain replays on each fresh install. Never attach a single migration to the actor with `(with migration = …)`, and never edit a migration that has been applied. → `migrating-motoko-actors`, `troubleshooting-motoko-migrations`
+7. **Always the migration chain, never a one-off migration.** A change to state that needs a migration goes through the mops-managed chain in `migrations/`: timestamped files, at most one pending. A compatible change, such as adding a variant case or widening `Nat` to `Int`, gets no migration file: the runtime accepts it as is, and every file in the chain replays on each fresh install. Never attach a single migration to the actor with `(with migration = …)`, and never edit an applied migration on its own: applied history changes only as a whole, by a squash. → `migrating-motoko-actors`, `troubleshooting-motoko-migrations`
 
 8. **Three agents verify every migration function.** A migration that drops or misreads a field loses user data for good. Before it ships, three agents verify it independently, unless the environment does not allow starting agents. Each starts fresh, sees neither the author's reasoning nor the other verdicts, and traces every field of the old state to the new state: carried over, converted, or dropped on purpose. One finding of possible data loss blocks the migration. → `migrating-motoko-actors`
 
