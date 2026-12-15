@@ -4,7 +4,7 @@ description: >-
   Motoko actor migration and schema evolution with the enhanced migration
   chain (migrations/). Load when upgrading canisters or changing actor
   state shape.
-version: 0.2.12
+version: 0.2.13
 compatibility:
   toolchain:
     moc: ">=1.11.2"
@@ -39,7 +39,8 @@ Stable actor fields have no initializers in the actor body. The chain in `src/ba
 - **All migrations live in `src/backend/migrations/`.** The full chain replays in lexicographic filename order on fresh install; on upgrade, only entries newer than the deployed tail run. (The directory is declared as `chain = ...` under `[canisters.<name>.migrations]` in `mops.toml`; an imported project using a non-default canister name may place it elsewhere — read `mops.toml` rather than assuming.)
 - **At most one pending migration per build** (`check-limit = 1` in `mops.toml`). If a migration is already pending (not yet applied), **edit that file** to fold in further changes instead of adding another. `mops check` compares the deployed `.most` baseline and names the latest pending file to fold into when the limit is exceeded. If more than one is pending, merge them into one file that keeps the newest filename. Where a hosting platform owns the migrations section and `check-limit`, never edit them to clear an error.
 - **Name new files with just the UTC timestamp**, no suffix: `YYYYMMDD_HHMMSS.mo`. The timestamp must sort after every existing file. Do NOT encode the change in the name (no `AddPriority`, `AddTags`, `Init`, …) — any feature-ish name tempts you to add another file for the next change instead of editing the one pending file.
-- **Never modify, delete, or rename a migration that was already applied.** Applied migrations are tracked by module name, so a rename makes the runtime treat the file as never applied, and an edit to an already-applied file never executes. Some platforms enforce this by making applied migrations read-only, in which case writes to them simply fail. A migration that was not applied yet is pending: **edit** it rather than add a second migration for the same change.
+- **Applied history changes only as a whole.** Never modify, delete, or rename an applied migration on its own: applied migrations are tracked by module name, so renaming the canister's last applied migration makes its next upgrade trap, and an edit to an already-applied file never executes. Some platforms enforce this by making applied migrations read-only, in which case writes to them simply fail. A migration that was not applied yet is pending: **edit** it rather than add a second migration for the same change. The only change to applied history is a squash of all of it (`shortening-motoko-migration-chains`).
+- **Never shorten the chain by deleting its oldest files outside a squash, or by setting mops `build-limit`.** A build without them can't fresh-install. To shorten a chain that has grown too long, load `shortening-motoko-migration-chains`.
 - **Migrations must be self-contained.** Inline BOTH old types AND new types in the migration file. Only `mo:core/...` and mops package imports are allowed — never `../types` or any project module. The chain replays forever; a frozen migration that imported `Types.Note` becomes wrong the moment `Note` changes in an incompatible way. Component-owned opaque state is the reason package imports are allowed: `AccessControl.initState()` from `mo:caffeineai-authorization/access-control` can only be constructed by importing the package.
 - `mops check --fix` automatically verifies upgrade compatibility.
 
@@ -49,11 +50,11 @@ Stable actor fields have no initializers in the actor body. The chain in `src/ba
 
 The runtime allows the upgrade if the new program is compatible with the old. No migration function needed.
 
-> **Do NOT add a migration file for changes in the implicit list below.** Every migration file replays forever on fresh install; adding a no-op file bloats the chain, slows fresh installs, and creates a frozen artifact you can never delete. A long enough chain becomes undeployable in a way no retry recovers, and `mops check` will not warn you. **Fewer migrations are always better.**
+> **Do NOT add a migration file for changes in the implicit list below.** Every migration file replays forever on fresh install; adding a no-op file bloats the chain, slows fresh installs, and creates a frozen file that only a squash of the whole history removes. A long enough chain stops building or installing, and `mops check` will not warn you. **Fewer migrations are always better.**
 >
 > **Identity body = no migration.** If your `(old : OldActor) : NewActor` body would just be `old` (or rebuild the same record field-by-field with no transformation), the change is stable-compatible — delete the file.
 >
-> **Exception:** never delete the first migration of a project converted from legacy persistence. Its `OldActor` is non-empty and its body is `old`, but it is the base of the chain: deleting it removes the migration chain and undoes the conversion.
+> This applies to a migration you are adding. An applied migration whose body is `old`, such as the first migration of a project converted from legacy persistence, stays until a squash of the whole history.
 
 **Allowed without explicit migration (typical compatible changes):**
 
@@ -264,7 +265,7 @@ To derive `OldActor` deterministically: your `OldActor` equals the `NewActor` of
 - [ ] When the directory is empty (init migration), `NewActor` must list every stable field declared in `main.mo` and in the mixins it includes, with a value for each
 - [ ] Inline both `OldActor` (with old types) and `NewActor` (with new types) — no project imports
 - [ ] Implement `public func migration(old : OldActor) : NewActor`
-- [ ] Never modify or delete a migration that was already applied; edit (don't duplicate) a pending one
+- [ ] Never modify or delete an applied migration on its own (only a squash of the whole history changes it); edit (don't duplicate) a pending one
 - [ ] Do not use preupgrade/postupgrade or `(with migration = ...)` for data migration
 - [ ] Iterate on `mops check --fix` (fast) until it passes — it verifies compilation and upgrade safety
 - [ ] Run `mops build` ONCE at the end (slow) to compile the backend and produce the updated IDL bindings
