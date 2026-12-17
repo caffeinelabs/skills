@@ -1,10 +1,10 @@
 ---
 name: extension-core-infrastructure
 description: Core infrastructure providing backend connection configuration, storage client, and React app entry point.
-version: 2.0.1
+version: 2.1.0
 compatibility:
   npm:
-    "@caffeineai/core-infrastructure": "^2.0.0"
+    "@caffeineai/core-infrastructure": "^2.1.0"
     "@caffeineai/object-storage": "^1.1.0"
 caffeineai-subscription: [none]
 ---
@@ -19,7 +19,7 @@ This component provides the foundational infrastructure for all projects: backen
 ## Requirements
 
 ```
-"@caffeineai/core-infrastructure": "^2.0.0"
+"@caffeineai/core-infrastructure": "^2.1.0"
 "@caffeineai/object-storage": "^1.1.0"
 "@icp-sdk/auth": "^9.0.0"
 "@icp-sdk/core": "^5.3.0"
@@ -216,3 +216,7 @@ export function useAppActor() {
 The glob has to be written in the app because Vite resolves `import.meta.glob` relative to the file containing the call; the package cannot see the app's `mocks/` directory. Globbing rather than importing keeps the build green when the mock file does not exist. The mock is used only when `VITE_USE_MOCK=true`; otherwise `useActor` behaves exactly as before, and the real backend configuration is loaded.
 
 Outside React, `createActorWithConfig(createActor, { mockModules })` accepts the same option, and `loadMockBackendFromModules(mockModules)` resolves the mock on its own.
+
+### Runtime configuration
+
+`loadConfig()` fetches `/env.json` (falling back to `process.env.CANISTER_ID_BACKEND` when `backend_canister_id` is empty or `"undefined"`) and caches the resolved `Config`. `getCachedConfig()` returns that cached `Config` synchronously (or `null` before `loadConfig()` has completed), for code paths that cannot `await`.
