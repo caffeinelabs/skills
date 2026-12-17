@@ -1,6 +1,6 @@
 {
 	"name": "@caffeineai/core-infrastructure",
-	"version": "2.0.1",
+	"version": "2.1.0",
 	"type": "module",
 	"license": "Apache-2.0",
 	"author": "Caffeine Labs AG",
@@ -23,12 +23,9 @@
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"clean": "rimraf dist",
 		"build": "tsc",
 		"type-check": "tsc --noEmit",
-		"biome:check": "biome check --error-on-warnings .",
-		"biome:check:fix": "biome check --write --error-on-warnings .",
-		"test": "node --import tsx --test src/**/*.test.ts"
+		"test": "node --conditions @caffeine/source --import tsx --test 'src/**/*.test.ts'"
 	},
 	"devDependencies": {
 		"@caffeineai/object-storage": "workspace:*",

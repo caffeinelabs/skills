@@ -1,5 +1,7 @@
 export {
+	type Config,
 	createActorWithConfig,
+	getCachedConfig,
 	loadConfig,
 	loadMockBackendFromModules,
 } from "./config.js";

@@ -11,20 +11,31 @@ const DEFAULT_BUCKET_NAME = "default-bucket";
 const DEFAULT_PROJECT_ID = "0000000-0000-0000-0000-00000000000";
 
 interface JsonConfig {
-	backend_host: string;
-	backend_canister_id: string;
-	project_id: string;
-	ii_derivation_origin: string;
+	backend_host?: string;
+	backend_canister_id?: string;
+	project_id?: string;
+	ii_derivation_origin?: string;
 	storage_gateway_url?: string;
 }
 
-interface Config {
+export interface Config {
 	backend_host?: string;
 	backend_canister_id: string;
 	storage_gateway_url: string;
 	bucket_name: string;
 	project_id: string;
 	ii_derivation_origin?: string;
+}
+
+function normalizeEnvValue(value: unknown): string | undefined {
+	if (typeof value !== "string") {
+		return undefined;
+	}
+	const trimmed = value.trim();
+	if (!trimmed || trimmed === "undefined") {
+		return undefined;
+	}
+	return trimmed;
 }
 
 let configCache: Config | null = null;
@@ -43,38 +54,26 @@ export async function loadConfig(): Promise<Config> {
 	if (configCache) {
 		return configCache;
 	}
-	const backendCanisterId = process.env.CANISTER_ID_BACKEND;
+	const backendCanisterId = normalizeEnvValue(process.env.CANISTER_ID_BACKEND);
 	const envBaseUrl = process.env.BASE_URL || "/";
 	const baseUrl = envBaseUrl.endsWith("/") ? envBaseUrl : `${envBaseUrl}/`;
 	try {
 		const response = await fetch(`${baseUrl}env.json`);
 		const config = (await response.json()) as JsonConfig;
-		if (!backendCanisterId && config.backend_canister_id === "undefined") {
-			console.error("CANISTER_ID_BACKEND is not set");
+		const resolvedBackendCanisterId =
+			normalizeEnvValue(config?.backend_canister_id) ?? backendCanisterId;
+		if (!resolvedBackendCanisterId) {
 			throw new Error("CANISTER_ID_BACKEND is not set");
 		}
 
-		const runtimeStorageGatewayUrl =
-			config.storage_gateway_url && config.storage_gateway_url !== "undefined"
-				? config.storage_gateway_url
-				: undefined;
-
-		const fullConfig = {
-			backend_host:
-				config.backend_host === "undefined" ? undefined : config.backend_host,
-			backend_canister_id: (config.backend_canister_id === "undefined"
-				? backendCanisterId
-				: config.backend_canister_id) as string,
-			storage_gateway_url: runtimeStorageGatewayUrl ?? "nogateway",
+		const fullConfig: Config = {
+			backend_host: normalizeEnvValue(config?.backend_host),
+			backend_canister_id: resolvedBackendCanisterId,
+			storage_gateway_url:
+				normalizeEnvValue(config?.storage_gateway_url) ?? "nogateway",
 			bucket_name: DEFAULT_BUCKET_NAME,
-			project_id:
-				config.project_id !== "undefined"
-					? config.project_id
-					: DEFAULT_PROJECT_ID,
-			ii_derivation_origin:
-				config.ii_derivation_origin === "undefined"
-					? undefined
-					: config.ii_derivation_origin,
+			project_id: normalizeEnvValue(config?.project_id) ?? DEFAULT_PROJECT_ID,
+			ii_derivation_origin: normalizeEnvValue(config?.ii_derivation_origin),
 		};
 		configCache = fullConfig;
 		return fullConfig;
@@ -83,7 +82,7 @@ export async function loadConfig(): Promise<Config> {
 			console.error("CANISTER_ID_BACKEND is not set");
 			throw new Error("CANISTER_ID_BACKEND is not set");
 		}
-		const fallbackConfig = {
+		const fallbackConfig: Config = {
 			backend_host: undefined,
 			backend_canister_id: backendCanisterId,
 			storage_gateway_url: "nogateway",

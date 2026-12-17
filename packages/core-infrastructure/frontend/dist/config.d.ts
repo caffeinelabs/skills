@@ -1,5 +1,5 @@
 import type { CreateActorOptions, createActorFunction, MockBackendOptions, MockModules } from "./types.js";
-interface Config {
+export interface Config {
     backend_host?: string;
     backend_canister_id: string;
     storage_gateway_url: string;
@@ -24,4 +24,3 @@ export declare function loadConfig(): Promise<Config>;
  */
 export declare function loadMockBackendFromModules<T>(mockModules: MockModules): Promise<T | null>;
 export declare function createActorWithConfig<T>(createActor: createActorFunction<T>, options?: CreateActorOptions & MockBackendOptions): Promise<T>;
-export {};

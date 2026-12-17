@@ -1,5 +1,9 @@
 
 
+### Features
+
+- **core-infrastructure**: export getCachedConfig and treat empty env.json values as unset (#418)
+
 ### Bug Fixes
 
 - **core-infrastructure**: send II delegation calls to the II origin (#338)
